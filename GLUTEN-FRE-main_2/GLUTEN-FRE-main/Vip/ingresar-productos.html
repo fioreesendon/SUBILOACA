@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel de Administración</title>
+  <link rel="stylesheet" href="productos/productos.css" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f8f8f8;
+      padding: 20px;
+    }
+
+    .form-section {
+      background: #fff;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      max-width: 450px;
+      margin: 30px auto;
+    }
+
+    h2 { text-align: center; }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 8px;
+      margin: 8px 0 16px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    button {
+      width: 100%;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover { background-color: #0056b3; }
+
+    .mensaje {
+      text-align: center;
+      color: green;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+      padding: 4px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    li button {
+      background: red;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      padding: 3px 7px;
+    }
+  </style>
+</head>
+<body>
+  <!-- LOGIN -->
+  <div class="form-section" id="loginSection">
+    <h2>Acceso restringido</h2>
+    <input type="password" id="passwordInput" placeholder="Contraseña">
+    <button id="loginBtn">Ingresar</button>
+    <p id="errorMsg" style="color:red;text-align:center;display:none;">Contraseña incorrecta</p>
+  </div>
+
+  <!-- FORMULARIO PRODUCTOS -->
+  <div class="form-section" id="productosSection" style="display:none;">
+    <h2>Agregar producto</h2>
+    <input type="text" id="nombreProducto" placeholder="Nombre del producto">
+    <input type="number" id="precioProducto" placeholder="Precio">
+    <input type="text" id="imagenProducto" placeholder="URL de la imagen">
+    <textarea id="descripcionProducto" placeholder="Descripción"></textarea>
+    <select id="seccionProducto"></select>
+    <button id="guardarProducto">Guardar producto</button>
+    <p class="mensaje" id="mensajeExito" style="display:none;">✅ Producto agregado</p>
+
+    <h3>Eliminar producto</h3>
+    <select id="listaEliminar"></select>
+    <button id="eliminarProducto">Eliminar seleccionado</button>
+    <p class="mensaje" id="mensajeEliminado" style="display:none;color:red;">❌ Producto eliminado</p>
+  </div>
+
+  <!-- FORMULARIO SECCIONES -->
+  <div class="form-section" id="seccionesSection" style="display:none;">
+    <h2>Administrar secciones</h2>
+    <input type="text" id="nuevaSeccion" placeholder="Nueva sección">
+    <button id="btnAgregarSeccion">Agregar sección</button>
+
+    <select id="listaSeccionesEliminar"></select>
+    <button id="btnEliminarSeccion">Eliminar sección</button>
+
+    <h3>Secciones existentes</h3>
+    <ul id="listaSecciones"></ul>
+  </div>
+
+  <!--  FORMULARIO PROMOCIONES -->
+  <div class="form-section" id="promocionesSection" style="display:none;">
+    <h2>Agregar promoción</h2>
+    <input type="text" id="tituloPromo" placeholder="Título de la promoción">
+    <textarea id="descripcionPromo" placeholder="Descripción de la promoción"></textarea>
+    <input type="number" id="descuentoPromo" placeholder="Descuento (%)">
+    <input type="text" id="imagenPromo" placeholder="URL de imagen">
+
+    <label>Seleccionar productos para esta promoción:</label>
+    <select id="productosPromo" multiple style="height:100px;"></select>
+
+    <button id="guardarPromocion">Guardar promoción</button>
+
+    <h3>Promociones guardadas</h3>
+    <ul id="listaPromociones"></ul>
+  </div>
+
+  <script>
+    const PASSWORD = "1234";
+    const seccionesKey = "secciones";
+
+    // LOGIN
+    document.getElementById("loginBtn").addEventListener("click", () => {
+      if (document.getElementById("passwordInput").value === PASSWORD) {
+        document.getElementById("loginSection").style.display = "none";
+        document.getElementById("productosSection").style.display = "block";
+        document.getElementById("seccionesSection").style.display = "block";
+        document.getElementById("promocionesSection").style.display = "block";
+        actualizarSecciones();
+        actualizarListaEliminar();
+        cargarProductosEnPromos();
+        cargarPromos();
+      } else {
+        document.getElementById("errorMsg").style.display = "block";
+      }
+    });
+
+    // SECCIONES
+    function actualizarSecciones() {
+      const secciones = JSON.parse(localStorage.getItem(seccionesKey)) || [];
+      const select = document.getElementById("seccionProducto");
+      const eliminar = document.getElementById("listaSeccionesEliminar");
+      const lista = document.getElementById("listaSecciones");
+
+      select.innerHTML = "";
+      eliminar.innerHTML = "";
+      lista.innerHTML = "";
+
+      secciones.forEach(sec => {
+        const opt = document.createElement("option");
+        opt.value = sec;
+        opt.textContent = sec;
+        select.appendChild(opt);
+
+        const optDel = document.createElement("option");
+        optDel.value = sec;
+        optDel.textContent = sec;
+        eliminar.appendChild(optDel);
+
+        const li = document.createElement("li");
+        li.textContent = sec;
+        lista.appendChild(li);
+      });
+    }
+
+    document.getElementById("btnAgregarSeccion").addEventListener("click", () => {
+      const nombre = document.getElementById("nuevaSeccion").value.trim();
+      if (!nombre) return alert("Ingresa una sección.");
+      let secciones = JSON.parse(localStorage.getItem(seccionesKey)) || [];
+      if (secciones.includes(nombre)) return alert("Ya existe esa sección.");
+      secciones.push(nombre);
+      localStorage.setItem(seccionesKey, JSON.stringify(secciones));
+      document.getElementById("nuevaSeccion").value = "";
+      actualizarSecciones();
+    });
+
+    document.getElementById("btnEliminarSeccion").addEventListener("click", () => {
+      const sec = document.getElementById("listaSeccionesEliminar").value;
+      let secciones = JSON.parse(localStorage.getItem(seccionesKey)) || [];
+      secciones = secciones.filter(s => s !== sec);
+      localStorage.setItem(seccionesKey, JSON.stringify(secciones));
+      actualizarSecciones();
+    });
+
+    // PRODUCTOS
+    function actualizarListaEliminar() {
+      const lista = document.getElementById("listaEliminar");
+      const productos = JSON.parse(localStorage.getItem("productos")) || [];
+      lista.innerHTML = "";
+      productos.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.nombre;
+        opt.textContent = p.nombre;
+        lista.appendChild(opt);
+      });
+    }
+
+    document.getElementById("guardarProducto").addEventListener("click", () => {
+      const nombre = document.getElementById("nombreProducto").value.trim();
+      const precio = document.getElementById("precioProducto").value.trim();
+      const imagen = document.getElementById("imagenProducto").value.trim();
+      const descripcion = document.getElementById("descripcionProducto").value.trim();
+      const seccion = document.getElementById("seccionProducto").value.trim();
+
+      if (!nombre || !precio || !imagen || !seccion) return alert("Completa todos los campos.");
+
+      const nuevo = { nombre, precio, imagen, descripcion, seccion };
+      let productos = JSON.parse(localStorage.getItem("productos")) || [];
+      productos.push(nuevo);
+      localStorage.setItem("productos", JSON.stringify(productos));
+
+      document.getElementById("mensajeExito").style.display = "block";
+      setTimeout(() => document.getElementById("mensajeExito").style.display = "none", 2000);
+
+      actualizarListaEliminar();
+      cargarProductosEnPromos();
+    });
+
+    document.getElementById("eliminarProducto").addEventListener("click", () => {
+      const nombre = document.getElementById("listaEliminar").value;
+      let productos = JSON.parse(localStorage.getItem("productos")) || [];
+      productos = productos.filter(p => p.nombre !== nombre);
+      localStorage.setItem("productos", JSON.stringify(productos));
+      actualizarListaEliminar();
+      cargarProductosEnPromos();
+    });
+
+    // PROMOCIONES
+    function cargarProductosEnPromos() {
+      const productos = JSON.parse(localStorage.getItem("productos")) || [];
+      const select = document.getElementById("productosPromo");
+      select.innerHTML = "";
+      productos.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.nombre;
+        opt.textContent = p.nombre;
+        select.appendChild(opt);
+      });
+    }
+
+    function cargarPromos() {
+      const lista = document.getElementById("listaPromociones");
+      const promos = JSON.parse(localStorage.getItem("promociones")) || [];
+      lista.innerHTML = "";
+      promos.forEach((p, i) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<b>${p.titulo}</b> - ${p.descuento}% OFF <button data-index="${i}">❌</button>`;
+        lista.appendChild(li);
+      });
+      lista.querySelectorAll("button").forEach(b => {
+        b.addEventListener("click", e => {
+          const promos = JSON.parse(localStorage.getItem("promociones")) || [];
+          promos.splice(e.target.dataset.index, 1);
+          localStorage.setItem("promociones", JSON.stringify(promos));
+          cargarPromos();
+        });
+      });
+    }
+
+    document.getElementById("guardarPromocion").addEventListener("click", () => {
+      const titulo = document.getElementById("tituloPromo").value.trim();
+      const descripcion = document.getElementById("descripcionPromo").value.trim();
+      const descuento = document.getElementById("descuentoPromo").value.trim();
+      const imagen = document.getElementById("imagenPromo").value.trim();
+      const productosSeleccionados = Array.from(document.getElementById("productosPromo").selectedOptions).map(o => o.value);
+
+      if (!titulo || !descripcion || !descuento || !imagen || productosSeleccionados.length === 0)
+        return alert("Completa todos los campos y selecciona productos.");
+
+      const nuevaPromo = { titulo, descripcion, descuento, imagen, productos: productosSeleccionados };
+      const promos = JSON.parse(localStorage.getItem("promociones")) || [];
+      promos.push(nuevaPromo);
+      localStorage.setItem("promociones", JSON.stringify(promos));
+      cargarPromos();
+
+      document.getElementById("tituloPromo").value = "";
+      document.getElementById("descripcionPromo").value = "";
+      document.getElementById("descuentoPromo").value = "";
+      document.getElementById("imagenPromo").value = "";
+      document.getElementById("productosPromo").selectedIndex = -1;
+    });
+  </script>
+</body>
+</html>

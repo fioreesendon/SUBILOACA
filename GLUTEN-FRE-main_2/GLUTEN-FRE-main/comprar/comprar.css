@@ -1,0 +1,59 @@
+.carrito-container {
+  max-width: 600px;
+  margin: 40px auto;
+  background: #fff;
+  padding: 20px;
+  border-radius: 15px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 10px;
+  text-align: center;
+  border-bottom: 1px solid #ddd;
+}
+
+.total {
+  font-weight: bold;
+  font-size: 18px;
+  margin-top: 15px;
+}
+
+input[type="text"], select {
+  width: 100%;
+  padding: 8px;
+  margin: 5px 0 15px 0;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+.btn-vaciar, .btn-comprar {
+  margin-top: 10px;
+  padding: 8px 12px;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.btn-vaciar {
+  background-color: #5e402a;
+}
+
+.btn-vaciar:hover {
+  background-color: #402b1f;
+}
+
+.btn-comprar {
+  background-color: #5e402a;
+  margin-left: 0;
+}
+
+.btn-comprar:hover {
+  background-color: #402b1f;
+}
